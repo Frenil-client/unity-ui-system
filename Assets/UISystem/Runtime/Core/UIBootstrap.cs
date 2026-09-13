@@ -9,7 +9,7 @@ namespace UISystem
     /// </summary>
     internal static class UIBootstrap
     {
-        private const string SettingsResourcePath = "UIBootstrap";
+        internal const string SettingsResourcePath = "UIBootstrap";
 
         /// <summary>
         /// 도메인 리로드를 끈 상태에서는 static 이 Play 세션 사이에 살아남는다.
@@ -43,10 +43,14 @@ namespace UISystem
             root.name = nameof(UIRoot);
             Object.DontDestroyOnLoad(root.gameObject);
 
+            // 정렬 구간은 부트스트랩 설정으로 계산하고 그룹 이름은 루트 공급자 설정으로 찾는다. 둘이 다르면 어긋난다.
+            if (root.RootProvider != null && root.RootProvider.Settings != settings.Layers)
+                Debug.LogWarning("[UISystem] UIBootstrapSettings 와 UIRootProvider 가 서로 다른 UILayerSettings 를 참조한다.", root);
+
             return new UIManager(
                 root.RootProvider,
                 settings.PrefabProvider,
-                new SortingOrderAllocator(settings.Layers),
+                settings.Layers,
                 root.Dim);
         }
     }

@@ -33,5 +33,5 @@ MonoBehaviour:
     BaseSortingOrder: 4000
     OrderCapacity: 1000
     CreateCanvas: 1
-  _referenceResolution: {x: 1080, y: 1920}
-  _matchWidthOrHeight: 0.5
+  _referenceResolution: {x: 1920, y: 1080}
+  _matchWidthOrHeight: 0

@@ -7,12 +7,14 @@ namespace UISystem
 {
     /// <summary>
     /// 스택에 참여하는 모든 UI의 베이스. 자기 콘텐츠와 닫기 결과만 안다.
-    /// 스택 관리, 정렬 순서, 프리팹 로딩, 입력 라우팅은 UIManager 가 담당한다.
+    /// 뷰마다 자기 루트 Canvas 를 갖고, CanvasScaler 와 시스템 입력용 CanvasGroup 을 프리팹에 함께 둔다.
+    /// 스크립트를 붙이면 둘이 따라 붙고 공통 설정(UILayerSettings)의 배율이 들어가므로, 편집 화면이 실행 결과와 같다.
+    /// UIManager 는 열 때 설정값만 맞추고 정렬 번호를 준다. 하위 Canvas 는 시스템이 건드리지 않는다.
+    /// 스택 관리, 프리팹 로딩, 입력 라우팅은 UIManager 가 담당한다.
     /// </summary>
-    // GraphicRaycaster 는 강제하지 않는다. UIToast 처럼 입력을 받지 않는 것은 붙이면 낭비다.
-    // 상호작용 요소가 있는데 빠진 경우는 무결성 툴이 잡는다.
+    // 레이어 그룹에는 Canvas 가 없으므로 이 Canvas 가 루트다. GraphicRaycaster 는 입력을 받는 역할 클래스가 요구한다.
     [DisallowMultipleComponent]
-    [RequireComponent(typeof(Canvas))]
+    [RequireComponent(typeof(Canvas), typeof(CanvasScaler), typeof(CanvasGroup))]
     public abstract class UIBase : MonoBehaviour
     {
         [SerializeField] private UIViewOptions _options;
@@ -31,8 +33,14 @@ namespace UISystem
         public abstract bool UseDim { get; }
         public abstract bool HideBelow { get; }
 
-        internal SortingOrderBlock OrderBlock { get; set; }
-        internal Canvas[] Canvases { get; set; }
+        /// <summary>루트 Canvas 의 정렬 번호·표시·입력을 다루는 창구. 처음 열 때 만들고 풀링된 뒤에도 유지한다.</summary>
+        internal UICanvasController Controller { get; set; }
+
+        /// <summary>스택에 들어간 순서. 같은 레이어 안의 위아래를 정한다.</summary>
+        internal long OpenSequence { get; set; }
+
+        /// <summary>포인터 입력을 받는지. 입력을 통과시키는 Toast 는 false 다.</summary>
+        internal virtual bool AcceptsPointerInput => true;
 
         /// <summary>씬에 배치되어 입양된 인스턴스. 닫아도 파괴하거나 풀에 넣지 않는다.</summary>
         internal bool IsSceneOwned { get; private set; }
@@ -92,7 +100,17 @@ namespace UISystem
 
         protected internal virtual Awaitable PlayCloseAsync(CancellationToken cancellationToken) => null;
 
-        protected virtual void Reset() => _options = DefaultOptions;
+        /// <summary>파생 클래스에서 재정의하면 base.Reset() 을 호출해야 공통 배율이 들어간다.</summary>
+        protected virtual void Reset()
+        {
+            _options = DefaultOptions;
+
+#if UNITY_EDITOR
+            // 새로 붙인 UI 가 편집 화면에서도 실행과 같은 배율로 보이게 공통 설정을 바로 넣는다.
+            if (UIRenderProfile.TryFindEditorSource(out var settings))
+                UIRenderProfile.From(settings).Apply(GetComponent<Canvas>(), warnIfAdded: false);
+#endif
+        }
 
         internal void NotifyOpened(UIManager service)
         {

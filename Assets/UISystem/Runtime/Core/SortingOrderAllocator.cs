@@ -26,6 +26,10 @@ namespace UISystem
     /// 레이어마다 커서를 하나 두고 구간을 앞에서부터 예약한다.
     /// 반납된 구간은 커서 바로 아래에 닿는 순간 연쇄적으로 회수되며, 그 전까지는 구멍으로 남는다.
     /// </summary>
+    /// <remarks>
+    /// UIManager 는 더 이상 이 할당기를 쓰지 않고 스택이 바뀔 때 레이어별로 번호를 다시 매긴다.
+    /// 공개 타입이라 호환성 검토 전까지 남겨 둔다.
+    /// </remarks>
     public sealed class SortingOrderAllocator
     {
         private sealed class LayerState
@@ -44,6 +48,8 @@ namespace UISystem
 
             _settings = settings;
         }
+
+        internal UILayerSettings Settings => _settings;
 
         public bool TryReserve(UILayerId layer, int canvasCount, out SortingOrderBlock block)
         {
