@@ -15,3 +15,7 @@ MonoBehaviour:
   _entries:
   - TypeName: UISystem.Samples.SampleConfirmPopup
     Prefab: {fileID: 7327743261315282981, guid: 148dede5e0233c14a89fdf3807651bc2, type: 3}
+  - TypeName: UISystem.Samples.SampleScrollListPopup
+    Prefab: {fileID: 4000581524143450634, guid: 3e1cea0059515d44a8de54af49a75e24, type: 3}
+  - TypeName: UISystem.Samples.SampleScrollGridPopup
+    Prefab: {fileID: 6043708890215666731, guid: fd509eb1079aa004ab39444e80681eb2, type: 3}

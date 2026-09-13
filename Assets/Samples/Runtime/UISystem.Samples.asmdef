@@ -2,7 +2,9 @@
     "name": "UISystem.Samples",
     "rootNamespace": "UISystem.Samples",
     "references": [
-        "UISystem.Runtime"
+        "UISystem.Runtime",
+        "UnityEngine.UI",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
