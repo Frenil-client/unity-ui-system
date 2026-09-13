@@ -21,11 +21,11 @@
 
   <rect x="56" y="196" width="218" height="36" rx="6" fill="#f3eefa" stroke="#9c88bf"/>
   <text x="68" y="211" font-size="11.5" font-weight="700" fill="#4a3670">ShopWindow</text>
-  <text x="68" y="224" font-size="9.5" fill="#7d68a5">Window · 1000 · 프리팹에서 열림</text>
+  <text x="68" y="224" font-size="9.5" fill="#7d68a5">Window · 1001 · 프리팹에서 열림</text>
 
   <rect x="56" y="240" width="218" height="36" rx="6" fill="#f2f6e8" stroke="#93a66b"/>
   <text x="68" y="255" font-size="11.5" font-weight="700" fill="#455227">LobbyScreen</text>
-  <text x="68" y="268" font-size="9.5" fill="#7a8a53">Screen · 0 · 씬 소유</text>
+  <text x="68" y="268" font-size="9.5" fill="#7a8a53">Screen · 1 · 씬 소유</text>
 
   <text x="56" y="308" font-size="10.5" fill="#6b7a8a">셋 다 OwnerScene = Lobby</text>
   <text x="56" y="326" font-size="10.5" fill="#8a97a6">프리팹 뷰는 열 당시 활성 씬을</text>
@@ -40,21 +40,21 @@
 
   <rect x="341" y="152" width="218" height="36" rx="6" fill="#f1f3f5" stroke="#ccd3db"/>
   <text x="353" y="167" font-size="11.5" font-weight="700" fill="#8b97a3">SettingsPopup</text>
-  <text x="353" y="180" font-size="9.5" fill="#9aa5b1">구간 반납 → 풀 또는 Destroy</text>
+  <text x="353" y="180" font-size="9.5" fill="#9aa5b1">스택에서 빼기 → 풀 또는 Destroy</text>
   <text x="545" y="175" font-size="13" font-weight="700" fill="#b04a3a" text-anchor="end">✕</text>
 
   <rect x="341" y="196" width="218" height="36" rx="6" fill="#f1f3f5" stroke="#ccd3db"/>
   <text x="353" y="211" font-size="11.5" font-weight="700" fill="#8b97a3">ShopWindow</text>
-  <text x="353" y="224" font-size="9.5" fill="#9aa5b1">구간 반납 → 풀 또는 Destroy</text>
+  <text x="353" y="224" font-size="9.5" fill="#9aa5b1">스택에서 빼기 → 풀 또는 Destroy</text>
   <text x="545" y="219" font-size="13" font-weight="700" fill="#b04a3a" text-anchor="end">✕</text>
 
   <rect x="341" y="240" width="218" height="36" rx="6" fill="#f1f3f5" stroke="#ccd3db"/>
   <text x="353" y="255" font-size="11.5" font-weight="700" fill="#8b97a3">LobbyScreen</text>
-  <text x="353" y="268" font-size="9.5" fill="#9aa5b1">구간 반납 → Destroy (씬 소유)</text>
+  <text x="353" y="268" font-size="9.5" fill="#9aa5b1">스택에서 빼기 → Destroy (씬 소유)</text>
   <text x="545" y="263" font-size="13" font-weight="700" fill="#b04a3a" text-anchor="end">✕</text>
 
-  <text x="341" y="308" font-size="10.5" fill="#6b7a8a">스택이 비고 레이어 커서가</text>
-  <text x="341" y="324" font-size="10.5" fill="#6b7a8a">원위치된다.</text>
+  <text x="341" y="308" font-size="10.5" fill="#6b7a8a">남은 UI 는 정렬 번호를</text>
+  <text x="341" y="324" font-size="10.5" fill="#6b7a8a">앞에서부터 다시 받는다.</text>
   <text x="341" y="346" font-size="10.5" fill="#8a97a6">이미 파괴된 참조도 함께 걷힌다.</text>
 
   <line x1="581" y1="242" x2="603" y2="242" stroke="#7b8998" stroke-width="1.5" marker-end="url(#ar)"/>
@@ -66,7 +66,7 @@
 
   <rect x="626" y="152" width="218" height="36" rx="6" fill="#f2f6e8" stroke="#93a66b"/>
   <text x="638" y="167" font-size="11.5" font-weight="700" fill="#455227">BattleScreen</text>
-  <text x="638" y="180" font-size="9.5" fill="#7a8a53">Screen · 0 · 씬 소유 · 자동 Adopt</text>
+  <text x="638" y="180" font-size="9.5" fill="#7a8a53">Screen · 1 · 씬 소유 · 자동 Adopt</text>
 
   <text x="626" y="218" font-size="10.5" fill="#6b7a8a">디자이너가 저작한 Canvas 순서</text>
   <text x="626" y="234" font-size="10.5" fill="#6b7a8a">대로 아래에서부터 넣는다.</text>
@@ -97,6 +97,6 @@
   <text x="472" y="487" font-size="9" fill="#5c8a72">Lobby 소유</text>
   <text x="580" y="481" font-size="12" font-weight="700" fill="#3d8a5f" text-anchor="end">✓</text>
 
-  <text x="614" y="475" font-size="10.5" fill="#8a97a6">✕ 스택에서 제거 · 정렬 구간 반납</text>
+  <text x="614" y="475" font-size="10.5" fill="#8a97a6">✕ 스택에서 제거 · 남은 UI 번호 재계산</text>
   <text x="614" y="490" font-size="10.5" fill="#8a97a6">✓ 그대로 유지</text>
 </svg>
