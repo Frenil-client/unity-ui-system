@@ -34,7 +34,7 @@ namespace UISystem
     /// <remarks>
     /// 중간 계산은 double 이지만 최종 RectTransform 좌표는 float 이다. 총 길이가 커지면 좌표 정밀도가 먼저 떨어진다.
     /// </remarks>
-    internal sealed class FixedScrollLayout
+    internal sealed class FixedScrollLayout : IScrollLayout
     {
         public int ItemCount { get; private set; }
         public int PerLine { get; private set; } = 1;
@@ -52,7 +52,7 @@ namespace UISystem
         public double ContentMain { get; private set; }
         public double ContentCross { get; private set; }
 
-        private double Stride => CellMain + SpacingMain;
+        public double Stride => CellMain + SpacingMain;
 
         public void Configure(
             int itemCount, int perLine,
@@ -155,6 +155,12 @@ namespace UISystem
             main = PaddingStart + line * Stride;
             cross = PaddingCrossStart + slot * (CellCross + SpacingCross);
         }
+
+        /// <summary>줄의 첫 항목이 뷰포트 시작에 오는 offset. 기준 항목을 유지할 때 픽셀 위치의 기준이 된다.</summary>
+        public double GetLineOffset(int index) => PaddingStart + index / PerLine * Stride;
+
+        public bool FitsRealized(double viewportMain, int extraLines, int max)
+            => viewportMain / Stride + 2.0 + 2.0 * extraLines * PerLine <= max;
 
         /// <summary>index 를 alignment 위치에 두는 offset. 스크롤 범위를 넘으면 끝에 맞춘다.</summary>
         public double GetScrollOffset(int index, ScrollAlignment alignment, double viewportMain)

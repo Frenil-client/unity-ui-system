@@ -13,13 +13,29 @@ namespace UISystem.Editor
             EditorGUILayout.HelpBox(
                 "영역을 RectTransform으로 지정한 뒤 기본 설정을 적용하세요. Viewport·Content와 입력·Canvas 구성을 만들고 기존 연결은 재사용합니다. 셀 프리팹은 직접 지정하세요.",
                 MessageType.Info);
+
+            if (serializedObject.FindProperty("_loop").boolValue)
+                DrawLoopHints();
+
             base.OnInspectorGUI();
         }
 
-        protected override void ApplyDefaults(UIElement element)
+        /// <summary>순환에서 쓰이지 않거나 맞지 않는 설정을 인스펙터에서 바로 알린다.</summary>
+        private void DrawLoopHints()
         {
-            base.ApplyDefaults(element);
-            RecyclableScrollViewSetup.Apply((RecyclableScrollView)element);
+            EditorGUILayout.HelpBox(
+                "순환: 목록을 끝없이 반복합니다. 이동 제한과 위치 스크롤바는 실행 중에만 해제되고 저장된 값은 그대로입니다. 보이는 구간은 VisibleRange 대신 VisibleDisplayRange로 읽습니다.",
+                MessageType.Info);
+
+            if (serializedObject.FindProperty("_fixedCount").intValue != 1)
+                EditorGUILayout.HelpBox("순환은 한 줄 리스트만 지원합니다. Fixed Count를 1로 두세요.", MessageType.Error);
+
+            var vertical = (RectTransform.Axis)serializedObject.FindProperty("_axis").intValue == RectTransform.Axis.Vertical;
+            var padding = serializedObject.FindProperty("_padding");
+            var start = padding.FindPropertyRelative(vertical ? "m_Top" : "m_Left").intValue;
+            var end = padding.FindPropertyRelative(vertical ? "m_Bottom" : "m_Right").intValue;
+            if (start != 0 || end != 0)
+                EditorGUILayout.HelpBox("순환에서는 스크롤 방향 패딩을 쓰지 않습니다. 반복 경계에는 셀 간격이 들어갑니다.", MessageType.Warning);
         }
     }
 

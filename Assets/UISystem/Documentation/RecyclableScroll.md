@@ -11,11 +11,14 @@ Content 크기 계산과 셀 배치, 셀 재사용은 `RecyclableScrollView` 가
 | --- | --- |
 | 고정 크기 셀, 셀 프리팹 하나 | 가변 크기 셀, 여러 종류의 프리팹 |
 | 수직 또는 수평 한 축 | 두 축 동시 스크롤 |
-| 리스트, 열(행) 수가 고정된 그리드 | 추가 로딩(무한 스크롤), 순환 스크롤, 드래그 정렬 |
+| 리스트, 열(행) 수가 고정된 그리드 | 추가 로딩(무한 스크롤), 드래그 정렬 |
+
+유한한 목록을 끝없이 반복해 보여 주려면 인스펙터의 **Loop** 를 켠다. 셀과 데이터 소스는 그대로 쓴다. [순환 스크롤](#11-순환-스크롤)에 정리했다.
 
 [빠른 시작](#빠른-시작) · [계층 구성](#1-계층-구성) · [셀 만들기](#2-셀-만들기) · [데이터 연결](#3-데이터-연결) ·
 [API](#4-api) · [데이터가 바뀔 때](#5-데이터가-바뀔-때) · [비동기 로딩](#6-비동기-로딩) ·
-[팝업 안에서 쓰기](#7-팝업-안에서-쓰기) · [제약](#8-제약과-주의) · [문제 해결](#9-문제-해결) · [샘플](#10-샘플)
+[팝업 안에서 쓰기](#7-팝업-안에서-쓰기) · [제약](#8-제약과-주의) · [문제 해결](#9-문제-해결) · [샘플](#10-샘플) ·
+[순환 스크롤](#11-순환-스크롤)
 
 ---
 
@@ -216,6 +219,8 @@ public sealed class SlotSource : IScrollDataSource
 | `DataSource` | 연결된 소스 |
 | `ItemCount` | 마지막 `SetDataSource`·`Reload` 때 읽은 항목 수 |
 | `VisibleRange` | 뷰포트와 실제로 겹치는 항목 구간(`RangeInt`, end 미포함). 여유 줄로 미리 만든 셀은 넣지 않고, 보이는 항목이 없으면 length 가 0 |
+| `VisibleDisplayRange` | 같은 구간을 표시 인덱스로 돌려준다(`ScrollDisplayRange`). 유한 목록에서는 Start 가 항목 인덱스와 같다. 순환에서는 이것만 쓸 수 있다 |
+| `Loop` · `ToDataIndex(displayIndex)` | [순환 스크롤](#11-순환-스크롤) 참고 |
 | `VisibleRangeChanged` | `VisibleRange` 가 바뀌었을 때. 그 범위의 셀 바인딩을 마친 뒤 `LateUpdate` 에서 불리므로 핸들러에서 뷰를 조작해도 된다. 범위는 같고 데이터만 바뀌면 불리지 않는다 |
 | `CreatedCellCount` | 이 뷰가 만든 셀 오브젝트 수(풀에서 쉬는 셀 포함) |
 
@@ -367,13 +372,14 @@ public sealed class InventoryPopup : UIPopup
 
 ## 10. 샘플
 
-저장소에 샘플 씬과 프리팹이 들어 있다. `SampleLobby` 씬을 실행하고 왼쪽 위 버튼으로 두 팝업을 연다.
+저장소에 샘플 씬과 프리팹이 들어 있다. `SampleLobby` 씬을 실행하고 왼쪽 위 버튼으로 세 팝업을 연다.
 샘플 화면이 씬에 `EventSystem` 이 없으면 하나 만들어 드래그와 버튼 입력을 받는다.
 
 | 팝업 | 보여 주는 것 |
 | --- | --- |
 | 스크롤 리스트 팝업 | 수직 리스트 1,000개. 선택 모델과 `RefreshItem`, 섞기 후 `Reload`, 추가 후 `ScrollToIndex(…, End)`, 직접 구현한 데이터 소스 |
-| 스크롤 그리드 팝업 | 4열 그리드 1만 개와 수평 리스트. 기본 어댑터, `VisibleRangeChanged` 로 보이는 범위와 셀 오브젝트 수 표시 |
+| 스크롤 그리드 팝업 | 8열 그리드 1만 개와 수평 리스트. 기본 어댑터, `VisibleRangeChanged` 로 보이는 범위와 셀 오브젝트 수 표시 |
+| 순환 스크롤 팝업 | 12개(개수 바꾸기로 3개)를 수평 캐러셀과 수직 리스트로 반복. 같은 항목의 모든 칸 선택 표시, 가장 가까운 반복 위치로 `ScrollToIndex`, 개수 변경 후 `Reload` |
 
 | 파일 | 내용 |
 | --- | --- |
@@ -384,6 +390,83 @@ public sealed class InventoryPopup : UIPopup
 | `Assets/Samples/Runtime/Scroll/SampleGridItem.cs` | 그리드 셀. 데이터를 바인딩 즉시 표시 |
 | `Assets/Samples/Runtime/Scroll/SampleScrollListPopup.cs` | 리스트 팝업 |
 | `Assets/Samples/Runtime/Scroll/SampleScrollGridPopup.cs` | 그리드·수평 리스트 팝업 |
-| `Assets/Samples/Generated/Sample*Item.prefab`, `SampleScroll*Popup.prefab` | 셀·팝업 프리팹 |
+| `Assets/Samples/Runtime/Scroll/SampleLoopScrollPopup.cs` | 순환 스크롤 팝업 |
+| `Assets/Samples/Generated/Sample*Item.prefab`, `SampleScroll*Popup.prefab`, `SampleLoopScrollPopup.prefab` | 셀·팝업 프리팹 |
 
 샘플은 패키지 밖에 있어 UPM 으로 설치한 프로젝트에는 들어가지 않는다.
+
+---
+
+## 11. 순환 스크롤
+
+인스펙터의 **Loop** 를 켜면 같은 컴포넌트가 목록을 **양방향으로 끝없이 반복**한다. 캐러셀이나 반복 메뉴처럼 끝이 없는 목록에 쓴다.
+끝에 닿으면 데이터를 더 받아 오는 추가 로딩(무한 스크롤)과는 다르다.
+
+셀(`ScrollItem<T>`), 데이터 소스, 풀링, 적용 시점, 훅 규칙은 유한 목록과 같다. 달라지는 것은 배치와 위치 관련 몇 가지뿐이다.
+
+```csharp
+_carousel.Loop = true;   // 인스펙터에서 켜 두어도 된다
+_carousel.SetDataSource(new ScrollDataSource<ItemData, ItemSlot>(items));
+_carousel.ScrollToIndex(3, ScrollAlignment.Center);
+```
+
+| 지원 | 아직 없음 |
+| --- | --- |
+| 고정 크기 셀, 셀 프리팹 하나 | 가변 크기 셀, 여러 종류의 프리팹 |
+| 수직 또는 수평 한 축 리스트 | 순환 그리드(Fixed Count 2 이상) |
+
+### 켜면 달라지는 것
+
+| 항목 | 순환에서 |
+| --- | --- |
+| Fixed Count | 1 이어야 한다. 2 이상이면 설정 오류로 멈춘다 |
+| Padding | 교차축만 쓴다. 스크롤 방향 패딩은 무시하며 인스펙터가 알려 준다. 반복 경계에는 셀 간격이 들어간다 |
+| `ScrollRect` 이동 방식 | 실행 중 `Unrestricted` 로 바꾼다. 끄면 켜기 전 값으로 되돌리고, 저장된 값은 건드리지 않는다 |
+| 위치 스크롤바 | 끝이 없어 진행률이 없으므로 실행 중 연결을 해제한다. 끄면 되돌린다 |
+| `VisibleRange` | 반복 경계에서 항목 구간이 끊겨 쓸 수 없다. 읽으면 `InvalidOperationException` 이 난다 |
+| `VisibleDisplayRange` | 보이는 구간을 표시 인덱스로 돌려준다. 순환에서는 이것을 쓴다 |
+| `ScrollToIndex` | 그 항목을 표시하는 칸 중 가장 가까운 칸으로 간다. 같은 거리면 증가 방향(수직은 아래, 수평은 오른쪽) |
+| `Reload(true)` | 뷰포트 시작에 걸린 항목과 칸 안의 픽셀 위치를 유지한다. 목록이 줄어 그 항목이 없어졌으면 마지막 항목으로 맞춘다 |
+| `RefreshItem` | 같은 항목이 여러 칸에 보이면 그 칸을 모두 갱신한다 |
+
+드래그 중에 `Reload` 로 개수가 바뀌면 손가락 아래 목록을 옮기지 않고 그 자리에서 새 개수로 다시 바인딩한다. 이때는 기준 항목을 유지하지 않는다.
+
+### 표시 인덱스와 항목 인덱스
+
+셀이 받는 `ScrollItemContext` 에는 두 인덱스가 있다. `DisplayIndex`(long)는 화면에 늘어선 순번이고, `DataIndex` 는 표시할 항목의 인덱스다.
+유한 목록에서는 둘이 같고, 순환에서는 표시 인덱스를 항목 수로 나눈 나머지가 항목 인덱스다.
+
+```
+DisplayIndex  …  -2  -1   0   1   2   3   4   5   6  …
+DataIndex     …   3   4   0   1   2   3   4   0   1  …    (항목 5개)
+```
+
+- 같은 항목이 한 화면에 여러 칸 보일 수 있다. 셀을 구분할 때는 `DisplayIndex` 를 쓴다.
+- 데이터 소스는 두 모드 모두 `context.DataIndex` 로 읽고, 받은 context 를 그대로 `Bind` 에 넘긴다.
+- 표시 인덱스의 항목 인덱스는 `ToDataIndex(displayIndex)` 로 구한다. 유한 목록에서는 그대로 돌려주고, 목록 밖이거나 항목이 없으면 -1 이다.
+- 항목이 1개이거나 화면보다 적어도 반복해서 화면을 채운다. 0개면 빈 목록이다.
+
+### 실행 중에 켜고 끄기
+
+`Loop` 를 바꾸면 **뷰포트 시작에 걸린 항목과 그 칸 안의 픽셀 위치를 유지한 채** 다음 `LateUpdate` 에서 전환한다.
+드래그 중에 바꾸면 손을 뗀 뒤에 적용되고, 바인딩 훅 안에서 바꾸면 `InvalidOperationException` 이 난다.
+
+### 좌표를 작게 유지하는 방법
+
+끝없이 스크롤해도 Content 좌표는 커지지 않는다. Content 가 원점에서 일정 거리(4096 픽셀과 셀 간격 두 칸 중 큰 값) 이상 멀어지면
+셀 간격 단위로 원점을 옮기고 Content 와 셀 좌표를 함께 되돌린다.
+
+- 화면 위치, 바인딩, `VisibleDisplayRange` 는 바뀌지 않는다. 셀을 다시 바인딩하지 않는다.
+- **드래그 중에는 옮기지 않는다.** 드래그 이동량은 화면 크기를 넘지 않아 좌표가 커지지 않고, `ScrollRect` 가 드래그 시작 좌표로 위치를 덮어쓰기 때문이다. 손을 뗀 뒤 옮긴다.
+- 옮긴 뒤 `ScrollRect` 가 기록해 둔 이전 위치도 맞춘다. 그래서 다음 프레임에 드래그를 시작해도 관성 속도가 튀지 않는다.
+- 멀리 떨어진 칸으로 `ScrollToIndex` 할 때도 Content 에 큰 좌표를 넣지 않고 목표 칸을 원점으로 삼는다. 이때는 셀을 다시 바인딩한다.
+
+### 문제 해결
+
+| 증상 · 메시지 | 원인과 해결 |
+| --- | --- |
+| `순환은 한 줄 리스트만 지원한다` | Fixed Count 를 1 로 두거나 Loop 를 끈다 |
+| `순환 모드에서는 VisibleRange 를 쓸 수 없다` | `VisibleDisplayRange` 와 `ToDataIndex` 로 바꾼다 |
+| `한 번에 만들 셀이 상한을 넘는다` | 뷰포트에 비해 셀이 너무 작거나 Extra Lines 가 너무 크다 |
+| 스크롤 방향 여백이 적용되지 않는다 | 순환에서는 주축 패딩을 쓰지 않는다. 간격으로 조절한다 |
+| 스크롤바가 움직이지 않는다 | 순환에서는 진행률이 없어 실행 중 연결을 해제한다. 끄면 되돌아온다 |

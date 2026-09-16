@@ -22,6 +22,7 @@ namespace UISystem.Samples
         [SerializeField] private Button _confirmPopupButton;
         [SerializeField] private Button _scrollListButton;
         [SerializeField] private Button _scrollGridButton;
+        [SerializeField] private Button _loopScrollButton;
         [SerializeField] private Button _backButton;
 
         private int _shownActiveScene;
@@ -38,6 +39,9 @@ namespace UISystem.Samples
             _confirmPopupButton.onClick.AddListener(() => OpenPopup<SampleConfirmPopup>());
             _scrollListButton.onClick.AddListener(() => OpenPopup<SampleScrollListPopup>());
             _scrollGridButton.onClick.AddListener(() => OpenPopup<SampleScrollGridPopup>());
+            // 나중에 추가된 버튼이라 그 전에 만든 씬에는 연결되지 않았을 수 있다.
+            if (_loopScrollButton != null)
+                _loopScrollButton.onClick.AddListener(() => OpenPopup<SampleLoopScrollPopup>());
             _backButton.onClick.AddListener(() => UIManager.Instance?.OnBackPressed());
 
             // 상대 씬 이름은 씬마다 다르므로 라벨은 실행 시 채운다.

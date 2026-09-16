@@ -19,3 +19,5 @@ MonoBehaviour:
     Prefab: {fileID: 4000581524143450634, guid: 3e1cea0059515d44a8de54af49a75e24, type: 3}
   - TypeName: UISystem.Samples.SampleScrollGridPopup
     Prefab: {fileID: 6043708890215666731, guid: fd509eb1079aa004ab39444e80681eb2, type: 3}
+  - TypeName: UISystem.Samples.SampleLoopScrollPopup
+    Prefab: {fileID: 8746804226249229134, guid: f800523af7dde3e45adec88b3bee1c17, type: 3}

@@ -2,24 +2,31 @@
 
 [![Validate](https://github.com/Frenil-client/unity-ui-system/actions/workflows/validate.yml/badge.svg)](https://github.com/Frenil-client/unity-ui-system/actions/workflows/validate.yml)
 [![Unity 6000.3+](https://img.shields.io/badge/Unity-6000.3%2B-black?logo=unity&logoColor=white)](https://unity.com/releases/editor/archive)
-[![version](https://img.shields.io/github/v/tag/Frenil-client/unity-ui-system?label=version&color=blue)](https://github.com/Frenil-client/unity-ui-system/tags)
+[![version 0.3.1](https://img.shields.io/badge/version-0.3.1-blue)](https://github.com/Frenil-client/unity-ui-system/tags)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 Unity 6(uGUI)용 UI 스택 관리 시스템.
 UI별 독립 루트 Canvas, 정렬 번호 자동 배정, 씬 소유권 기반 수명 관리를 제공한다.
 게임 코드에서는 `UIManager.Instance.OpenAsync<T>()`로 UI를 열 수 있다.
 대량 목록을 위한 **재사용 스크롤**(`RecyclableScrollView`)을 함께 제공한다.
+같은 컴포넌트의 **Loop** 를 켜면 목록을 끝없이 반복하는 순환 스크롤이 된다.
 
 - **패키지** `com.frenil.uisystem` · 어셈블리 `UISystem.Runtime` · 네임스페이스 `UISystem`
 - **요구사항** Unity 6000.3 이상. 런타임 의존은 `com.unity.ugui` 2.0.0 하나뿐이다
 - **전체 포트폴리오** [frenil-portfolio](https://github.com/Frenil-client/frenil-portfolio)
 
-**v0.3.0 주요 변경**
+**v0.3.1 주요 기능**
 
-- 레이어별 Canvas에서 **UI별 독립 루트 Canvas**로 변경하고, 스택 순서에 따라 정렬 번호를 다시 배정한다.
-- 고정 크기 리스트·그리드를 지원하는 **재사용 스크롤**과 데이터 소스·셀 바인딩 API를 추가한다.
+- **UI별 독립 루트 Canvas**를 사용하고, 스택 순서에 따라 정렬 번호를 자동 배정한다.
+- 고정 크기 리스트·그리드와 순환 목록을 지원하는 **재사용 스크롤**, 데이터 소스·셀 바인딩 API를 제공한다.
 - **Canvas 설정 동기화**와 **UIElement 기본 설정 인스펙터**를 제공한다. 스크롤은 빈 UI 오브젝트에서 기본 설정을 적용해 구성할 수 있다.
-- 스택·스크롤·에디터 설정 테스트와 리스트·그리드 샘플을 추가한다.
+- 스택·스크롤·에디터 설정 테스트와 리스트·그리드·순환 스크롤 샘플을 제공한다.
+
+**v0.3.1 주요 변경** — 자세한 변경 사항은 [CHANGELOG](Assets/UISystem/CHANGELOG.md)에 정리했다.
+
+- 재사용 스크롤에 **Loop** 옵션을 추가한다. 같은 컴포넌트가 유한 목록과 순환 목록을 모두 처리한다.
+- 표시 구간 API `VisibleDisplayRange` · `ToDataIndex(displayIndex)` 를 추가한다.
+- 샘플을 가로 화면(1920x1080) 기준으로 다시 배치하고 순환 스크롤 팝업을 더한다.
 
 [빠른 시작](#빠른-시작) · [설치](#설치) · [설정](#설정) · [사용법](#사용법) ·
 [전체 구조](#전체-구조) · [동작 방식](#동작-방식) · [재사용 스크롤](#재사용-스크롤) ·
@@ -75,13 +82,13 @@ if (result.IsConfirmed)
 프로젝트의 `Packages/manifest.json`에서 `dependencies`에 다음 항목을 추가한다.
 
 ```json
-"com.frenil.uisystem": "https://github.com/Frenil-client/unity-ui-system.git?path=/Assets/UISystem#v0.3.0"
+"com.frenil.uisystem": "https://github.com/Frenil-client/unity-ui-system.git?path=/Assets/UISystem#v0.3.1"
 ```
 
 에디터에서는 **Window ▸ Package Manager ▸ + ▸ Add package from git URL**에 같은 URL을 넣어도 된다.
 `?path=/Assets/UISystem`이 패키지 루트를 가리키므로 이 부분을 빼면 저장소 전체를 받으려다 실패한다.
 
-`#v0.3.0`은 설치할 릴리스 태그를 지정한다. Unity가 해석한 커밋 해시는 `Packages/packages-lock.json`에 기록된다.
+`#v0.3.1`은 설치할 릴리스 태그를 지정한다. Unity가 해석한 커밋 해시는 `Packages/packages-lock.json`에 기록된다.
 `manifest.json`과 `packages-lock.json`을 함께 커밋해 사용 중인 버전을 기록한다.
 
 > 이전 릴리스가 필요하면 URL 끝을 `#v0.2.0`으로 바꾼다.
@@ -413,7 +420,7 @@ _scroll.VisibleRangeChanged += () => Debug.Log(_scroll.VisibleRange);
 - 같은 프레임에 소스를 여러 번 바꿔도 마지막 상태로 한 번만 바인딩한다. 드래그 중 위치 이동은 손을 뗀 뒤 적용한다.
 - 셀은 풀링되므로 선택 같은 상태는 데이터 쪽에 둔다. 늦게 도착한 비동기 결과는 `IsCurrentBinding`으로 버린다.
 - 인스펙터의 **기본 설정 적용** 버튼이 Viewport·Content·마스크·입력 영역을 구성한다.
-- 아직 없는 것: 가변 크기 셀, 여러 종류의 셀 프리팹, 추가 로딩, 순환 스크롤.
+- 아직 없는 것: 가변 크기 셀, 여러 종류의 셀 프리팹, 추가 로딩, 순환 그리드.
 
 **에디터에서 만드는 순서**
 
@@ -426,6 +433,23 @@ _scroll.VisibleRangeChanged += () => Debug.Log(_scroll.VisibleRange);
 기본 설정은 루트 영역을 유지하면서 `Viewport / Content`, 마스크, 투명 입력 영역, 서브 Canvas와 `GraphicRaycaster`를 구성한다.
 서브 Canvas는 `overrideSorting = false`로 부모 UI의 정렬을 따르고, 별도 `CanvasScaler`는 추가하지 않는다.
 기존 연결과 콘텐츠는 재사용하며, 보조 컴포넌트는 접어서 표시한다. 반복 적용과 Undo/Redo를 지원한다.
+
+**순환 스크롤 (Loop)**
+
+인스펙터의 `Loop` 를 켜면 같은 컴포넌트가 목록을 양방향으로 끝없이 반복한다. 셀·데이터 소스·풀링·적용 시점은 유한 목록과 같다.
+
+```csharp
+_carousel.Loop = true;
+_carousel.ScrollToIndex(3, ScrollAlignment.Center);   // 가장 가까운 반복 위치로
+```
+
+- 한 줄 리스트만 지원한다. 열 수가 2 이상이면 설정 오류로 멈추고, 스크롤 방향 패딩은 쓰지 않는다.
+- 셀은 원점 기준 상대 위치에 놓인다. Content 좌표가 멀어지면 셀 간격 단위로 원점을 옮겨 좌표를 작게 유지한다.
+  이 보정은 드래그 중이 아닐 때만 하며 화면 위치·바인딩을 바꾸지 않고, `ScrollRect` 가 기록한 이전 위치까지 맞춰 관성이 튀지 않는다.
+- 보이는 구간은 `VisibleDisplayRange` 로 읽는다. 반복 경계에서 항목 구간이 끊겨 `VisibleRange` 를 읽으면 예외가 난다. 표시 인덱스의 항목 인덱스는 `ToDataIndex` 로 구한다.
+- `RefreshItem` 은 같은 항목을 표시하는 모든 칸을 갱신하고, `Reload(true)` 는 뷰포트 시작 항목을 유지한다.
+- 켜 두는 동안 `ScrollRect` 의 이동 방식은 `Unrestricted`, 위치 스크롤바는 해제로 동작한다. 끄면 켜기 전 값으로 되돌린다.
+- 실행 중 켜고 꺼도 뷰포트 시작 항목을 유지한 채 전환한다. 드래그 중이면 손을 뗀 뒤에 적용된다.
 
 셀 수명, 데이터가 바뀔 때 부를 API, 팝업 안에서 쓰는 법, 문제 해결까지는
 **[재사용 스크롤 가이드](Assets/UISystem/Documentation/RecyclableScroll.md)**에 정리했다. 가이드는 패키지에 함께 들어간다.
@@ -442,6 +466,7 @@ _scroll.VisibleRangeChanged += () => Debug.Log(_scroll.VisibleRange);
 | UI 스크립트를 붙일 때 | 요구 컴포넌트가 따라 붙고 공통 배율이 들어간다. 원본은 `Resources/UIBootstrap`의 레이어 설정이고, 없으면 프로젝트에 하나뿐인 `UILayerSettings`다 |
 | **UI System ▸ Canvas 설정 동기화** | 프로젝트의 UI·Dim 프리팹과 열린 씬의 루트 Canvas 구성을 공통 설정에 맞춘다. 바뀐 프리팹만 저장한다. 씬의 `UIScreen` 배율은 덮어쓰지 않고 다르면 알린다 |
 | `UIElement` 인스펙터의 **기본 설정 적용** | 공통 설정은 `RectTransform`을 확인하고, 타입별 에디터가 필요한 구성을 추가한다. `RecyclableScrollView`는 Viewport·Content·마스크·입력 영역·서브 Canvas·Raycaster와 연결을 구성한다. 기존 연결과 콘텐츠를 재사용하며 실행 취소를 지원한다 |
+| 스크롤 인스펙터의 Loop 검사 | Loop 를 켜면 한 줄 리스트가 아니거나 스크롤 방향 패딩이 남아 있을 때 인스펙터에서 바로 알린다 |
 
 실행 중 UI 루트에 필요한 `CanvasScaler`·`CanvasGroup`·`GraphicRaycaster`가 없으면 매니저가 추가하고 경고한다.
 스크롤의 Viewport·Content 자동 생성은 편집 시 **기본 설정 적용**으로 처리한다.
@@ -491,10 +516,12 @@ _scroll.VisibleRangeChanged += () => Debug.Log(_scroll.VisibleRange);
 | 상대 씬 겹치기 (Additive) · 겹친 씬 내리기 | 겹친 씬 소유만 빠지고 아래 씬 UI는 남는다 |
 | 확인 팝업 열기 | 프리팹 표 로딩, Dim과 정렬 번호 |
 | 스크롤 리스트 팝업 열기 | 1,000개 리스트. 선택 모델과 `RefreshItem`, 섞은 뒤 `Reload`, 추가 후 `ScrollToIndex`, 직접 구현한 데이터 소스 |
-| 스크롤 그리드 팝업 열기 | 1만 개 4열 그리드와 수평 리스트. `VisibleRangeChanged`로 보이는 범위와 셀 오브젝트 수 표시 |
+| 스크롤 그리드 팝업 열기 | 1만 개 8열 그리드와 수평 리스트. `VisibleRangeChanged`로 보이는 범위와 셀 오브젝트 수 표시 |
+| 순환 스크롤 팝업 열기 | 12개(개수 바꾸기로 3개)를 수평 캐러셀과 수직 리스트로 반복. 같은 항목의 모든 칸 선택 표시, 가장 가까운 반복 위치로 이동 |
 | 최상단 닫기 (뒤로가기) | `OnBackPressed` 전파 규칙 |
 
 샘플 화면은 `EventSystem`이 없으면 하나 생성해 씬 전환 후에도 유지한다. 샘플 스크롤 팝업은 풀링된다.
+샘플은 공통 배율 1920x1080(match 0) 기준이다. 팝업 패널은 1288x1000이고, 리스트 셀 폭 1184와 8열 그리드가 뷰포트 1208에 딱 맞는다.
 
 ---
 
@@ -546,7 +573,7 @@ Assets/
 │     │  ├─ UIBase.cs                # 스택에 참여하는 모든 UI의 베이스
 │     │  ├─ UIScreen / UIWindow / UIPopup / UIOverlay / UIToast / UIElement
 │     │  └─ UIDim.cs                 # 공유 반투명 판
-│     └─ Components/Scrolling/       # RecyclableScrollView, ScrollItem, 데이터 소스, internal 레이아웃·풀·가상화
+│     └─ Components/Scrolling/       # RecyclableScrollView, ScrollItem, 데이터 소스, internal 레이아웃(유한·순환)·풀·가상화
 ├─ Samples/                       ← 패키지 밖. 저장소에만 있다
 │  ├─ Runtime/                    · asmdef: UISystem.Samples → UISystem.Runtime 참조
 │  │  ├─ SampleNavigationScreen.cs   # 로비·전투 화면 공통 버튼
@@ -574,6 +601,7 @@ Assets/
 | EditMode | 스크롤 줄 배치와 보이는 범위 계산, 스택의 표시·입력·Dim 계산, Canvas 설정 동기화, 스크롤 기본 설정 적용과 실행 취소 |
 | PlayMode | 스택 — 루트 Canvas와 정렬 번호·Dim 위치, 가림과 중첩 Canvas, 입력 차단과 Toast, 용량 초과·Canvas 부모 거절, 풀 재사용, 닫기 연출 실패 정리, 배율 변경 재적용 |
 | | 스크롤 — 가상화와 셀 직접 인계, 바인딩 수명과 세대, 드래그 중 이동, 축소 `Reload`, 훅 예외 격리와 재진입 금지, 보이는 범위 이벤트, 워밍업 뒤 할당 없음 |
+| | 순환 — 양방향 반복과 표시 인덱스, 원점 보정과 드래그 연속성, 기준 항목 유지, 모드 전환, 긴 목록의 인덱스 끝값 |
 
 아래 CI는 Unity를 띄우지 않으므로 테스트는 로컬에서 돌린다. 파일 검사 통과와 테스트 통과는 별개다.
 
@@ -616,10 +644,10 @@ meta 검사는 클론한 상태를 기준으로 돈다. git이 빈 폴더를 추
 | 선택 영역 Canvas (`UICanvasScope`) | 갱신이 잦은 영역을 떼어 낸 Canvas를 UI의 가림·입력 상태에 등록한다. 지금은 루트 Canvas를 끄면 함께 숨는 동작에 기댄다 |
 | 포커스 제어 | 모달 아래로 키보드·패드 선택이 새지 않게 EventSystem 선택을 옮기고 복원한다. 지금은 포인터 입력만 막는다 |
 | 열기·닫기 수명 정리 | 호출 시점의 소유 씬 기록, 닫힘 결과를 여러 대기자에게 배포, 훅 안에서 온 요청의 순차 처리 |
-| 스크롤 확장 | `VisibleRangeChanged`를 쓰는 추가 로딩, 가변 크기 셀, 순환 스크롤 |
+| 스크롤 확장 | `VisibleRangeChanged`를 쓰는 추가 로딩, 가변 크기 셀, 순환 그리드 |
 | 무결성 검사 툴 | 위 [규약](#규약) 위반을 에디터에서 한 번에 찾는다. 지금은 실행 시 경고와 Canvas 설정 동기화까지다 |
 | `UIToast` 자동 소멸 | 지속 시간과 타이머. 지금은 호출부가 직접 `Close` 한다 |
-| 기준 해상도 프리셋 | 기본값 1080x1920 외에 가로 화면용 설정을 쉽게 선택하도록 한다 |
+| 기준 해상도 프리셋 | 패키지 기본값은 1080x1920(세로)이고 샘플 프로젝트는 1920x1080(가로, match 0)으로 바꿔 쓴다. 프리셋으로 고르도록 한다 |
 | 연출과 화면 전환 | `PlayOpenAsync`와 `PlayCloseAsync`에서 사용할 공용 연출을 제공한다 |
 | Addressables 프로바이더 | `IUIPrefabProvider` 구현체를 추가하고 로딩 방식 교체를 검증한다 |
 

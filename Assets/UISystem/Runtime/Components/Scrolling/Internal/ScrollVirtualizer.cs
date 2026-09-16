@@ -82,6 +82,16 @@ namespace UISystem
             Range = next;
         }
 
+        /// <summary>
+        /// 셀 목록과 바인딩은 그대로 두고 인덱스 기준만 delta 만큼 옮긴다. 순환 스크롤이 원점을 k 칸 옮길 때 -k 를 넘긴다.
+        /// 셀 좌표는 바꾸지 않으므로 호출부가 같은 갱신에서 relayout 으로 다시 배치한다.
+        /// </summary>
+        public void ShiftRange(int delta)
+        {
+            if (!Range.IsEmpty)
+                Range = new IndexRange(Range.Start + delta, Range.Count);
+        }
+
         public void Rebind(int index)
         {
             var cell = GetCell(index);
