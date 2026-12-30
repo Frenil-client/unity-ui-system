@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
@@ -262,6 +263,20 @@ namespace UISystem.Tests
             Assert.That(first.transform.parent, Is.SameAs(group));
             Assert.That(first.gameObject.activeInHierarchy, Is.True);
             Assert.That(CanvasOf(first).sortingOrder, Is.EqualTo(2001));
+        }
+
+        /// <summary>BlockDimClose 는 Dim 클릭만, BlockClose 는 뒤로가기까지 막는다.</summary>
+        [UnityTest]
+        public IEnumerator DimClickAndBack_FollowCloseOptions([Values("", "BlockDimClose", "BlockClose")] string option)
+        {
+            AddTemplate<TestPopup>(go => JsonUtility.FromJsonOverwrite($"{{\"_options\":{{\"{option}\":true}}}}", go.GetComponent<TestPopup>()));
+            yield return Open<TestPopup>(new List<UIBase>());
+
+            _dim.OnPointerClick(new PointerEventData(null));
+            Assert.That(_manager.IsOpen<TestPopup>(), Is.EqualTo(option != ""), "Dim 클릭");
+
+            _manager.OnBackPressed();
+            Assert.That(_manager.IsOpen<TestPopup>(), Is.EqualTo(option == "BlockClose"), "뒤로가기");
         }
 
         [UnityTest]

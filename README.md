@@ -2,7 +2,7 @@
 
 [![Validate](https://github.com/Frenil-client/unity-ui-system/actions/workflows/validate.yml/badge.svg)](https://github.com/Frenil-client/unity-ui-system/actions/workflows/validate.yml)
 [![Unity 6000.3+](https://img.shields.io/badge/Unity-6000.3%2B-black?logo=unity&logoColor=white)](https://unity.com/releases/editor/archive)
-[![version 0.3.1](https://img.shields.io/badge/version-0.3.1-blue)](https://github.com/Frenil-client/unity-ui-system/tags)
+[![version 0.3.2](https://img.shields.io/badge/version-0.3.2-blue)](https://github.com/Frenil-client/unity-ui-system/tags)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 Unity 6(uGUI)용 UI 스택 관리 시스템.
@@ -15,18 +15,16 @@ UI별 독립 루트 Canvas, 정렬 번호 자동 배정, 씬 소유권 기반 �
 - **요구사항** Unity 6000.3 이상. 런타임 의존은 `com.unity.ugui` 2.0.0 하나뿐이다
 - **전체 포트폴리오** [frenil-portfolio](https://github.com/Frenil-client/frenil-portfolio)
 
-**v0.3.1 주요 기능**
+**v0.3.2 주요 기능**
 
 - **UI별 독립 루트 Canvas**를 사용하고, 스택 순서에 따라 정렬 번호를 자동 배정한다.
 - 고정 크기 리스트·그리드와 순환 목록을 지원하는 **재사용 스크롤**, 데이터 소스·셀 바인딩 API를 제공한다.
 - **Canvas 설정 동기화**와 **UIElement 기본 설정 인스펙터**를 제공한다. 스크롤은 빈 UI 오브젝트에서 기본 설정을 적용해 구성할 수 있다.
 - 스택·스크롤·에디터 설정 테스트와 리스트·그리드·순환 스크롤 샘플을 제공한다.
 
-**v0.3.1 주요 변경** — 자세한 변경 사항은 [CHANGELOG](Assets/UISystem/CHANGELOG.md)에 정리했다.
+**v0.3.2 주요 변경** — 자세한 변경 사항은 [CHANGELOG](Assets/UISystem/CHANGELOG.md)에 정리했다.
 
-- 재사용 스크롤에 **Loop** 옵션을 추가한다. 같은 컴포넌트가 유한 목록과 순환 목록을 모두 처리한다.
-- 표시 구간 API `VisibleDisplayRange` · `ToDataIndex(displayIndex)` 를 추가한다.
-- 샘플을 가로 화면(1920x1080) 기준으로 다시 배치하고 순환 스크롤 팝업을 더한다.
+- `UIViewOptions`에 **`BlockDimClose`** 를 추가한다. 켜면 Dim을 눌러도 닫히지 않고 뒤로가기로는 닫힌다. 기본은 꺼짐이라 기존 UI의 동작은 그대로다.
 
 [빠른 시작](#빠른-시작) · [설치](#설치) · [설정](#설정) · [사용법](#사용법) ·
 [전체 구조](#전체-구조) · [동작 방식](#동작-방식) · [재사용 스크롤](#재사용-스크롤) ·
@@ -82,13 +80,13 @@ if (result.IsConfirmed)
 프로젝트의 `Packages/manifest.json`에서 `dependencies`에 다음 항목을 추가한다.
 
 ```json
-"com.frenil.uisystem": "https://github.com/Frenil-client/unity-ui-system.git?path=/Assets/UISystem#v0.3.1"
+"com.frenil.uisystem": "https://github.com/Frenil-client/unity-ui-system.git?path=/Assets/UISystem#v0.3.2"
 ```
 
 에디터에서는 **Window ▸ Package Manager ▸ + ▸ Add package from git URL**에 같은 URL을 넣어도 된다.
 `?path=/Assets/UISystem`이 패키지 루트를 가리키므로 이 부분을 빼면 저장소 전체를 받으려다 실패한다.
 
-`#v0.3.1`은 설치할 릴리스 태그를 지정한다. Unity가 해석한 커밋 해시는 `Packages/packages-lock.json`에 기록된다.
+`#v0.3.2`는 설치할 릴리스 태그를 지정한다. Unity가 해석한 커밋 해시는 `Packages/packages-lock.json`에 기록된다.
 `manifest.json`과 `packages-lock.json`을 함께 커밋해 사용 중인 버전을 기록한다.
 
 > 이전 릴리스가 필요하면 URL 끝을 `#v0.2.0`으로 바꾼다.
@@ -241,7 +239,8 @@ UI의 정렬 번호는 스택의 (레이어, 열린 순서)를 기준으로 각 
 
 레이어는 `UILayerSettings`에서 정의하고, **뷰 타입이 자기 레이어를 고정한다.**
 `sealed override`로 고정하므로 프리팹 인스펙터에서 역할과 다른 레이어를 지정할 수 없다.
-인스턴스마다 갈리는 값은 `UIViewOptions`의 `BlockClose`, `Pooled` 둘뿐이다.
+인스턴스마다 갈리는 값은 `UIViewOptions`의 셋뿐이다.
+`BlockClose`는 Dim 클릭과 뒤로가기를 모두 막고, `BlockDimClose`는 Dim 클릭만 막는다. `Pooled`는 닫힌 UI를 풀에 보관한다.
 
 | 타입 | 레이어 | Dim | 아래 가림 | 포인터 입력 | 용도 |
 | --- | --- | --- | --- | --- | --- |
@@ -599,7 +598,7 @@ Assets/
 | 어셈블리 | 보는 것 |
 | --- | --- |
 | EditMode | 스크롤 줄 배치와 보이는 범위 계산, 스택의 표시·입력·Dim 계산, Canvas 설정 동기화, 스크롤 기본 설정 적용과 실행 취소 |
-| PlayMode | 스택 — 루트 Canvas와 정렬 번호·Dim 위치, 가림과 중첩 Canvas, 입력 차단과 Toast, 용량 초과·Canvas 부모 거절, 풀 재사용, 닫기 연출 실패 정리, 배율 변경 재적용 |
+| PlayMode | 스택 — 루트 Canvas와 정렬 번호·Dim 위치, 가림과 중첩 Canvas, 입력 차단과 Toast, Dim 클릭·뒤로가기 닫기 옵션, 용량 초과·Canvas 부모 거절, 풀 재사용, 닫기 연출 실패 정리, 배율 변경 재적용 |
 | | 스크롤 — 가상화와 셀 직접 인계, 바인딩 수명과 세대, 드래그 중 이동, 축소 `Reload`, 훅 예외 격리와 재진입 금지, 보이는 범위 이벤트, 워밍업 뒤 할당 없음 |
 | | 순환 — 양방향 반복과 표시 인덱스, 원점 보정과 드래그 연속성, 기준 항목 유지, 모드 전환, 긴 목록의 인덱스 끝값 |
 

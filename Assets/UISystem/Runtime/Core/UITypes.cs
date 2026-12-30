@@ -40,6 +40,9 @@ namespace UISystem
         [Tooltip("버튼을 눌러야만 닫히게 한다. Dim 클릭과 뒤로가기를 모두 막는다. 강제 확인창에 켠다.")]
         public bool BlockClose;
 
+        [Tooltip("Dim 을 눌러도 닫히지 않게 한다. 뒤로가기로는 닫힌다.")]
+        public bool BlockDimClose;
+
         public bool Pooled;
     }
 

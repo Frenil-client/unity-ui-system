@@ -54,7 +54,7 @@ namespace UISystem
 
         public void OnPointerClick(PointerEventData eventData)
         {
-            if (_owner == null || _owner.Options.BlockClose)
+            if (_owner == null || _owner.Options.BlockClose || _owner.Options.BlockDimClose)
                 return;
 
             _owner.Close(UICloseReason.Dismissed);

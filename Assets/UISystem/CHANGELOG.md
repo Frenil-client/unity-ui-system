@@ -5,6 +5,12 @@
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-30
+
+### 추가
+
+- `UIViewOptions.BlockDimClose` — 켜면 Dim 을 눌러도 닫히지 않고 뒤로가기로는 닫힌다. 기본은 꺼짐이라 기존 UI 의 동작은 그대로다.
+
 ## [0.3.1] - 2026-09-16
 
 ### 추가
@@ -145,7 +151,9 @@ UI 스택 시스템의 기초. 스택 관리, 레이어 분리, 정렬 순서 �
 - `UIToast` 에 자동 소멸이 없다. 호출부가 직접 `Close` 해야 한다.
 - `PlayOpenAsync` 도중 취소되면 예외는 나가지만 뷰는 스택에 남는다.
 
-[Unreleased]: https://github.com/Frenil-client/unity-ui-system/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/Frenil-client/unity-ui-system/compare/v0.3.2...HEAD
+[0.3.2]: https://github.com/Frenil-client/unity-ui-system/compare/v0.3.1...v0.3.2
+[0.3.1]: https://github.com/Frenil-client/unity-ui-system/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/Frenil-client/unity-ui-system/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Frenil-client/unity-ui-system/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Frenil-client/unity-ui-system/releases/tag/v0.1.0
